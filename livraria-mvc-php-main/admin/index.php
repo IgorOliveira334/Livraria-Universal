@@ -1,3 +1,10 @@
+<?php
+session_start();
+if (!isset($_SESSION['email']) || $_SESSION['admin'] != 1) {
+  header("Location: ../index.php");
+  exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -48,12 +55,6 @@
 </head>
 
 <body class="bg-gradient-to-br from-gray-50 to-gray-100 font-sans min-h-screen">
-  <?php
-  session_start();
-  if (!isset($_SESSION['email']) || $_SESSION['admin'] != 1) {
-    header("Location: ../index.php");
-  }
-  ?>
 
   <!-- Sidebar -->
   <div class="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
