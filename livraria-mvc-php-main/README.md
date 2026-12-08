@@ -1,142 +1,101 @@
-# 🏪 Livraria Universal - Projeto com Tailwind CSS
+# Livraria Universal
 
-## 📋 Pré-requisitos
+Sistema web de livraria desenvolvido em **PHP e MySQL**, com organização em camadas inspirada no padrão **MVC** e interface estilizada com **Tailwind CSS**.
 
-Para executar este projeto, você precisa ter instalado:
+O projeto reúne recursos para apresentação de livros, gerenciamento de usuários e administração do catálogo.
 
-1. **PHP 7.4+** com extensões:
-   - PDO MySQL
-   - GD (para processamento de imagens)
-   - Fileinfo (para validação de arquivos)
+## Funcionalidades
 
-2. **MySQL 5.7+** ou **MariaDB 10.3+**
+Com base na estrutura do projeto e no banco de dados incluído, a aplicação contempla:
 
-3. **Servidor Web** (Apache/Nginx) ou usar o servidor embutido do PHP
+- Catálogo de livros com informações como título, descrição, preço e autores.
+- Cadastro e autenticação de usuários.
+- Relacionamento entre livros e autores.
+- Registro de compras associado a usuários.
+- Área administrativa para operações de gerenciamento.
+- Estrutura para armazenamento de imagens e arquivos PDF.
+- Persistência de dados em MySQL por meio de PDO.
 
-## 🚀 Como Executar
+## Tecnologias
 
-### 1. Configurar o Banco de Dados
+| Tecnologia | Utilização |
+| --- | --- |
+| PHP 7.4+ | Lógica de servidor |
+| MySQL ou MariaDB | Banco de dados relacional |
+| PDO | Conexão e acesso ao banco |
+| Tailwind CSS | Estilização da interface |
+| HTML | Estrutura das páginas |
+| JavaScript | Interações no navegador |
 
-1. Abra o MySQL/MariaDB
-2. Execute o script SQL fornecido:
-   ```sql
-   mysql -u root -p < database_setup.sql
-   ```
-   Ou importe o arquivo `database_setup.sql` através do phpMyAdmin
+## Organização do projeto
 
-### 2. Configurar a Conexão
+- admin — páginas da área administrativa.
+- assets — recursos estáticos e arquivos utilizados pela interface.
+- Controller — coordenação do fluxo da aplicação.
+- DAO — acesso ao banco de dados.
+- Model — regras e operações relacionadas aos dados.
+- component — componentes reutilizáveis.
+- database_setup.sql — criação e carga inicial do banco.
 
-O arquivo `DAO/Connection.php` está configurado para:
-- **Host:** localhost:3306
-- **Database:** bookstore
-- **Username:** root
-- **Password:** (vazio)
+## Requisitos
 
-Se suas configurações forem diferentes, edite o arquivo `DAO/Connection.php`.
+- PHP 7.4 ou superior.
+- MySQL 5.7+ ou MariaDB 10.3+.
+- Extensão PHP PDO MySQL habilitada.
+- Servidor web local, como Apache, ou servidor embutido do PHP.
 
-### 3. Executar o Servidor
+## Como configurar
 
-#### Opção 1: Servidor PHP Embarcado (Recomendado para desenvolvimento)
-```bash
-cd projeto
-php -S localhost:8000
-```
+### 1. Clone o repositório
 
-#### Opção 2: Apache/Nginx
-Configure seu servidor web para apontar para a pasta `projeto`.
+    git clone https://github.com/IgorOliveira334/Livraria-Universal.git
+    cd Livraria-Universal/livraria-mvc-php-main
 
-### 4. Acessar o Sistema
+### 2. Crie o banco de dados
 
-Abra seu navegador e acesse:
-- **Site Principal:** http://localhost:8000
-- **Admin:** http://localhost:8000/admin/index.php
+O script de configuração está em database_setup.sql. Execute-o no MySQL:
 
-## 👤 Contas de Teste
+    mysql -u root -p < database_setup.sql
 
-### Administrador
-- **Email:** admin@livraria.com
-- **Senha:** admin123
-- **Nome da mãe:** admin
+O script cria o banco bookstore, as tabelas principais e registros de exemplo.
 
-### Usuário Comum
-- **Email:** user@teste.com
-- **Senha:** user123
-- **Nome da mãe:** teste
+### 3. Configure a conexão
 
-## 🎨 Recursos Implementados
+Edite DAO/Connection.php para informar os dados do seu ambiente local: host, porta, nome do banco, usuário e senha.
 
-### ✅ Frontend com Tailwind CSS
-- Design responsivo e moderno
-- Componentes reutilizáveis
-- Animações suaves
-- Paleta de cores personalizada
+Não utilize credenciais de desenvolvimento em um ambiente público ou de produção.
 
-### ✅ Funcionalidades
-- **Catálogo de livros** com busca
-- **Sistema de login/cadastro**
-- **Carrinho de compras**
-- **Biblioteca pessoal**
-- **Painel administrativo**
-- **Upload de imagens e PDFs**
+### 4. Inicie o servidor local
 
-### ✅ Estrutura MVC
-- **Model:** Lógica de negócio
-- **View:** Interface do usuário
-- **Controller:** Controle de fluxo
-- **DAO:** Acesso a dados
+Na pasta livraria-mvc-php-main, execute:
 
-## 📁 Estrutura do Projeto
+    php -S localhost:8000
 
-```
-projeto/
-├── assets/
-│   ├── css/          # (Removido - agora usa Tailwind)
-│   ├── images/       # Imagens dos livros
-│   ├── js/           # JavaScript
-│   └── pdfs/         # Arquivos PDF dos livros
-├── admin/            # Painel administrativo
-├── component/        # Componentes reutilizáveis
-├── Controller/       # Controladores MVC
-├── DAO/             # Data Access Objects
-├── Model/           # Modelos MVC
-├── database_setup.sql # Script de configuração do BD
-└── *.php            # Páginas principais
-```
+Abra http://localhost:8000 no navegador.
 
-## 🔧 Configurações Avançadas
+## Banco de dados
 
-### Upload de Arquivos
-- **Imagens:** Máximo 2MB (JPG, PNG, GIF)
-- **PDFs:** Máximo 20MB
-- **Diretórios:** Criados automaticamente
+O script SQL define tabelas para usuários, livros, autores, relacionamento entre livros e autores e compras. Os registros inseridos pelo script são dados de demonstração.
 
-### Segurança
-- Validação de tipos MIME
-- Sanitização de dados
-- Prepared statements (PDO)
+## Segurança
 
-## 🐛 Solução de Problemas
+Este repositório deve ser tratado como projeto de estudo e demonstração. Antes de disponibilizar a aplicação publicamente, revise especialmente:
 
-### Erro de Conexão com Banco
-1. Verifique se o MySQL está rodando
-2. Confirme as credenciais em `DAO/Connection.php`
-3. Execute o script `database_setup.sql`
+- Armazenamento e validação de senhas.
+- Credenciais padrão e dados de demonstração do banco.
+- Validação de arquivos enviados.
+- Proteção de rotas administrativas e sessões.
+- Configuração de erros e credenciais fora do código versionado.
 
-### Erro de Upload
-1. Verifique permissões das pastas `assets/images/` e `assets/pdfs/`
-2. Confirme se as extensões PHP necessárias estão instaladas
+Não reutilize credenciais de exemplo nem cadastre dados pessoais reais em uma instalação pública sem uma revisão de segurança.
 
-### Problemas de CSS
-1. Verifique se o Tailwind CSS está carregando via CDN
-2. Confirme conexão com a internet para o CDN
+## Objetivo do projeto
 
-## 📞 Suporte
+Praticar desenvolvimento web com PHP, integração com banco de dados relacional, separação de responsabilidades e construção de interfaces para um sistema de livraria.
 
-Se encontrar problemas:
-1. Verifique os logs do PHP
-2. Confirme se todas as dependências estão instaladas
-3. Teste com os dados de exemplo fornecidos
+## Autor
 
----
+**Igor Oliveira**
 
-**Desenvolvido com ❤️ usando PHP, MySQL e Tailwind CSS**
+- GitHub: [IgorOliveira334](https://github.com/IgorOliveira334)
+- LinkedIn: [Perfil profissional](https://www.linkedin.com/in/igor-oliveira-15b949320/)
