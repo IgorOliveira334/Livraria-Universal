@@ -1,26 +1,26 @@
 # Livraria Universal
 
-Sistema web de livraria desenvolvido em **PHP e MySQL**, com organização em camadas inspirada no padrão **MVC** e interface estilizada com **Tailwind CSS**.
+Sistema web de livraria desenvolvido com **PHP e MySQL**, com organização de código inspirada no padrão **MVC** e interface estilizada com **Tailwind CSS**.
 
-O projeto reúne recursos para apresentação de livros, gerenciamento de usuários e administração do catálogo.
+O projeto foi desenvolvido para praticar construção de aplicações web, integração com banco de dados e separação de responsabilidades.
 
 ## Funcionalidades
 
-Com base na estrutura do projeto e no banco de dados incluído, a aplicação contempla:
+Com base na estrutura documentada do projeto, a aplicação contempla:
 
 - Catálogo de livros com informações como título, descrição, preço e autores.
 - Cadastro e autenticação de usuários.
 - Relacionamento entre livros e autores.
 - Registro de compras associado a usuários.
-- Área administrativa para operações de gerenciamento.
+- Área administrativa para gerenciamento.
 - Estrutura para armazenamento de imagens e arquivos PDF.
-- Persistência de dados em MySQL por meio de PDO.
+- Acesso ao banco de dados MySQL por meio de PDO.
 
 ## Tecnologias
 
 | Tecnologia | Utilização |
 | --- | --- |
-| PHP 7.4+ | Lógica de servidor |
+| PHP 7.4 ou superior | Lógica do servidor |
 | MySQL ou MariaDB | Banco de dados relacional |
 | PDO | Conexão e acesso ao banco |
 | Tailwind CSS | Estilização da interface |
@@ -29,13 +29,13 @@ Com base na estrutura do projeto e no banco de dados incluído, a aplicação co
 
 ## Organização do projeto
 
-- admin — páginas da área administrativa.
-- assets — recursos estáticos e arquivos utilizados pela interface.
-- Controller — coordenação do fluxo da aplicação.
-- DAO — acesso ao banco de dados.
-- Model — regras e operações relacionadas aos dados.
-- component — componentes reutilizáveis.
-- database_setup.sql — criação e carga inicial do banco.
+- `admin/` — páginas da área administrativa.
+- `assets/` — recursos estáticos da interface.
+- `Controller/` — coordenação do fluxo da aplicação.
+- `DAO/` — acesso ao banco de dados.
+- `Model/` — operações relacionadas aos dados.
+- `component/` — componentes reutilizáveis.
+- `database_setup.sql` — criação e carga inicial do banco.
 
 ## Requisitos
 
@@ -44,52 +44,53 @@ Com base na estrutura do projeto e no banco de dados incluído, a aplicação co
 - Extensão PHP PDO MySQL habilitada.
 - Servidor web local, como Apache, ou servidor embutido do PHP.
 
-## Como configurar
+## Como executar localmente
 
-### 1. Clone o repositório
+1. Clone o repositório:
 
-    git clone https://github.com/IgorOliveira334/Livraria-Universal.git
-    cd Livraria-Universal/livraria-mvc-php-main
+   ```bash
+   git clone https://github.com/IgorOliveira334/Livraria-Universal.git
+   ```
 
-### 2. Crie o banco de dados
+2. Entre na pasta da aplicação:
 
-O script de configuração está em database_setup.sql. Execute-o no MySQL:
+   ```bash
+   cd Livraria-Universal/livraria-mvc-php-main
+   ```
 
-    mysql -u root -p < database_setup.sql
+3. Crie o banco de dados executando o script `database_setup.sql` no MySQL:
 
-O script cria o banco bookstore, as tabelas principais e registros de exemplo.
+   ```bash
+   mysql -u root -p < database_setup.sql
+   ```
 
-### 3. Configure a conexão
+4. Configure os dados de conexão no arquivo `DAO/Connection.php`, conforme seu ambiente local.
 
-Edite DAO/Connection.php para informar os dados do seu ambiente local: host, porta, nome do banco, usuário e senha.
+5. Inicie o servidor de desenvolvimento:
 
-Não utilize credenciais de desenvolvimento em um ambiente público ou de produção.
+   ```bash
+   php -S localhost:8000
+   ```
 
-### 4. Inicie o servidor local
-
-Na pasta livraria-mvc-php-main, execute:
-
-    php -S localhost:8000
-
-Abra http://localhost:8000 no navegador.
+6. Abra `http://localhost:8000` no navegador.
 
 ## Banco de dados
 
-O script SQL define tabelas para usuários, livros, autores, relacionamento entre livros e autores e compras. Os registros inseridos pelo script são dados de demonstração.
+O script SQL disponibilizado no projeto prepara o banco `bookstore`, suas tabelas e registros de demonstração. Verifique o conteúdo do script antes de executá-lo em qualquer ambiente que contenha dados importantes.
 
 ## Segurança
 
-Este repositório deve ser tratado como projeto de estudo e demonstração. Antes de disponibilizar a aplicação publicamente, revise especialmente:
+Este repositório deve ser tratado como projeto de estudo e demonstração. Antes de disponibilizar a aplicação publicamente, revise:
 
 - Armazenamento e validação de senhas.
-- Credenciais padrão e dados de demonstração do banco.
+- Credenciais e dados de demonstração do banco.
 - Validação de arquivos enviados.
-- Proteção de rotas administrativas e sessões.
-- Configuração de erros e credenciais fora do código versionado.
+- Proteção das rotas administrativas e sessões.
+- Tratamento de erros e armazenamento de credenciais fora do código versionado.
 
-Não reutilize credenciais de exemplo nem cadastre dados pessoais reais em uma instalação pública sem uma revisão de segurança.
+Não utilize credenciais de exemplo nem dados pessoais reais em uma instalação pública sem uma revisão de segurança.
 
-## Objetivo do projeto
+## Objetivo
 
 Praticar desenvolvimento web com PHP, integração com banco de dados relacional, separação de responsabilidades e construção de interfaces para um sistema de livraria.
 
@@ -97,5 +98,6 @@ Praticar desenvolvimento web com PHP, integração com banco de dados relacional
 
 **Igor Oliveira**
 
-- GitHub: [IgorOliveira334](https://github.com/IgorOliveira334)
-- LinkedIn: [Perfil profissional](https://www.linkedin.com/in/igor-oliveira-15b949320/)
+- [GitHub](https://github.com/IgorOliveira334)
+- [LinkedIn](https://www.linkedin.com/in/igor-oliveira-15b949320/)
+- [E-mail](mailto:igor.oliveira.7780@gmail.com)
