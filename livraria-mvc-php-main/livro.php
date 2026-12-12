@@ -144,7 +144,7 @@
                                     <!-- Action Buttons -->
                                     <div class="flex flex-col sm:flex-row gap-4">';
                                         
-                                        if(isset($_SESSION['email']) && isset($_SESSION['password'])){
+                                        if(isset($_SESSION['email'])){
                                             $user = $userController->getIdByEmail($_SESSION['email']);
                                             $isPurchased = $bookController->isBookUser($_GET['id'], $user);
                                             if($isPurchased) {
