@@ -3,36 +3,75 @@
     class UserController {
 
         private $userModel;
+
         public function __construct(UserModel $userModel) {
             $this->userModel = $userModel;
         }
+
         public function login($email, $password, $secret) {
             $loginData = $this->userModel->login($email, $password, $secret);
-            if($loginData == null) {
-                header("Location: ./login.php?error=Email ou senha incorretos! (nem vou considerar ter errado o nome da própria mãe)");
-            } else {
+
+            if (!$loginData) {
+                header("Location: ./login.php?error=Email%20ou%20credenciais%20incorretas");
+                exit;
+            }
+
+            if (session_status() !== PHP_SESSION_ACTIVE) {
                 session_start();
-                $_SESSION['email'] = $email;
-                $_SESSION['password'] = $password;
-                $_SESSION['admin'] = $loginData['admin'];
-                header("Location: ./index.php");
             }
+
+            session_regenerate_id(true);
+            $_SESSION['email'] = $email;
+            $_SESSION['admin'] = $loginData['admin'] ?? 0;
+
+            header("Location: ./index.php");
+            exit;
         }
+
         public function register($name, $email, $password, $admin, $secret) {
-            $aunthy = $this->userModel->register($name, $email, $password, $admin, $secret);
-            if($aunthy == null) {
+            $result = $this->userModel->register(
+                $name,
+                $email,
+                $password,
+                false,
+                $secret
+            );
+
+            if ($result === null) {
                 $this->login($email, $password, $secret);
-            } else {
-                header("Location: ./cadastro.php?error=Email ja cadastrado!");
+                return;
             }
-            
+
+            header("Location: ./cadastro.php?error=Email%20ja%20cadastrado");
+            exit;
         }
+
         public function logout() {
-            session_start();
+            if (session_status() !== PHP_SESSION_ACTIVE) {
+                session_start();
+            }
+
+            $_SESSION = [];
+
+            if (ini_get('session.use_cookies')) {
+                $params = session_get_cookie_params();
+                setcookie(
+                    session_name(),
+                    '',
+                    time() - 42000,
+                    $params['path'],
+                    $params['domain'],
+                    $params['secure'],
+                    $params['httponly']
+                );
+            }
+
             session_destroy();
             header("Location: ./login.php");
+            exit;
         }
-        function getIdByEmail($email) {
+
+        public function getIdByEmail($email) {
             return $this->userModel->getIdByEmail($email);
         }
 

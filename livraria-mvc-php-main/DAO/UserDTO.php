@@ -8,69 +8,122 @@
             $this->con = $pDO;
         }
 
+        private function verifyAndUpgradeCredential($plainText, $storedHash) {
+            if (!is_string($storedHash) || $storedHash === '') {
+                return false;
+            }
+
+            if (password_verify($plainText, $storedHash)) {
+                if (password_needs_rehash($storedHash, PASSWORD_DEFAULT)) {
+                    return password_hash($plainText, PASSWORD_DEFAULT);
+                }
+
+                return true;
+            }
+
+            // Upgrade legacy plaintext credentials after a successful login.
+            if (hash_equals($storedHash, $plainText)) {
+                return password_hash($plainText, PASSWORD_DEFAULT);
+            }
+
+            return false;
+        }
+
         public function login($email, $password, $secret) {
-            $sql = "SELECT * FROM users WHERE email = :email AND password = :password AND secret_psw = :secret";
+            $sql = "SELECT * FROM users WHERE email = :email LIMIT 1";
             $stmt = $this->con->prepare($sql);
-            $stmt->bindParam(':email', $email);
-            $stmt->bindParam(':password', $password);
-            $stmt->bindParam(':secret', $secret);
-            $stmt->execute();
+            $stmt->execute([':email' => $email]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$user) {
+                return null;
+            }
+
+            $passwordResult = $this->verifyAndUpgradeCredential(
+                $password,
+                $user['password'] ?? ''
+            );
+            $secretResult = $this->verifyAndUpgradeCredential(
+                $secret,
+                $user['secret_psw'] ?? ''
+            );
+
+            if ($passwordResult === false || $secretResult === false) {
+                return null;
+            }
+
+            if (is_string($passwordResult) || is_string($secretResult)) {
+                $update = $this->con->prepare(
+                    "UPDATE users SET password = :password, secret_psw = :secret WHERE id = :id"
+                );
+                $update->execute([
+                    ':password' => is_string($passwordResult)
+                        ? $passwordResult
+                        : $user['password'],
+                    ':secret' => is_string($secretResult)
+                        ? $secretResult
+                        : $user['secret_psw'],
+                    ':id' => $user['id']
+                ]);
+            }
+
+            unset($user['password'], $user['secret_psw']);
             return $user;
         }
 
         public function register($name, $email, $password, $admin, $secret) {
-            $checkSql = "SELECT * FROM users WHERE email = :email";
+            $checkSql = "SELECT id FROM users WHERE email = :email LIMIT 1";
             $stmt = $this->con->prepare($checkSql);
-            $stmt->bindParam(':email', $email);
-            $stmt->execute();
+            $stmt->execute([':email' => $email]);
 
-            if ($stmt->rowCount() > 0) {
+            if ($stmt->fetch(PDO::FETCH_ASSOC)) {
                 return "error";
             }
 
-            $sql = "INSERT INTO users (name, email, password, admin, secret_psw) VALUES (:name, :email, :password, :admin, :secret)";
-            $stmt = $this->con->prepare($sql);    
-            $stmt->bindParam(':name', $name);    
-            $stmt->bindParam(':email', $email);    
-            $stmt->bindParam(':password', $password);    
-            $stmt->bindParam(':admin', $admin);    
-            $stmt->bindParam(':secret', $secret);    
-            $stmt->execute();
+            $sql = "INSERT INTO users (name, email, password, admin, secret_psw)
+                    VALUES (:name, :email, :password, 0, :secret)";
+            $stmt = $this->con->prepare($sql);
+            $stmt->execute([
+                ':name' => $name,
+                ':email' => $email,
+                ':password' => password_hash($password, PASSWORD_DEFAULT),
+                ':secret' => password_hash($secret, PASSWORD_DEFAULT)
+            ]);
         }
 
         public function update($name, $email, $password, $admin, $secret, $id) {
             $sql = "UPDATE users SET name = :name, email = :email, password = :password, admin = :admin, secret_psw = :secret WHERE id = :id";
-            $stmt = $this->con->prepare($sql);    
-            $stmt->bindParam(':name', $name);    
-            $stmt->bindParam(':email', $email);    
-            $stmt->bindParam(':password', $password);    
-            $stmt->bindParam(':admin', $admin);    
-            $stmt->bindParam(':secret', $secret);    
-            $stmt->bindParam(':id', $id);    
-            $stmt->execute();
+            $stmt = $this->con->prepare($sql);
+            $stmt->execute([
+                ':name' => $name,
+                ':email' => $email,
+                ':password' => password_hash($password, PASSWORD_DEFAULT),
+                ':admin' => $admin,
+                ':secret' => password_hash($secret, PASSWORD_DEFAULT),
+                ':id' => $id
+            ]);
         }
 
         public function getIdByEmail($email) {
             $sql = "SELECT id FROM users WHERE email = :email";
             $stmt = $this->con->prepare($sql);
-            $stmt->bindParam(':email', $email);
-            $stmt->execute();
+            $stmt->execute([':email' => $email]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
-            return $user['id'];
+            return $user ? $user['id'] : null;
         }
 
         public function makePurchase($id_book, $id_user, $price) {
             $sql = "INSERT INTO purchases (id_book, id_user, price) VALUES (:id_book, :id_user, :price)";
-            $stmt = $this->con->prepare($sql);    
-            $stmt->bindParam(':id_book', $id_book);    
-            $stmt->bindParam(':id_user', $id_user);    
-            $stmt->bindParam(':price', $price);    
-            $stmt->execute();
+            $stmt = $this->con->prepare($sql);
+            $stmt->execute([
+                ':id_book' => $id_book,
+                ':id_user' => $id_user,
+                ':price' => $price
+            ]);
         }
 
         public function getAllUsers() {
-            $sql = "SELECT * FROM users";
+            $sql = "SELECT id, name, email, admin, created_at FROM users";
             $stmt = $this->con->prepare($sql);
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
