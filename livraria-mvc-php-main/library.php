@@ -64,7 +64,7 @@
         $bookController = new BookController($bookModel);
 
 
-        if (isset($_SESSION['email']) && isset($_SESSION['password'])) {
+        if (isset($_SESSION['email'])) {
           $user = $userController->getIdByEmail($_SESSION['email']);
           $books = null;
           if (isset($_GET['search'])) {
