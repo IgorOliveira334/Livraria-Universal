@@ -1,48 +1,51 @@
 # Livraria Universal
 
-Sistema web de livraria desenvolvido com **PHP e MySQL**, com organização de código inspirada no padrão **MVC** e interface estilizada com **Tailwind CSS**.
+A **Livraria Universal** é uma aplicação web desenvolvida em PHP com banco de dados MySQL. O projeto reúne páginas de catálogo, conta de usuário e funcionalidades relacionadas à administração de uma livraria.
 
-O projeto foi desenvolvido para praticar construção de aplicações web, integração com banco de dados e separação de responsabilidades.
+A organização do código utiliza diretórios separados para Controller, DAO e Model, seguindo uma divisão de responsabilidades inspirada no padrão MVC.
 
-## Funcionalidades
+## Funcionalidades presentes na estrutura
 
-Com base na estrutura documentada do projeto, a aplicação contempla:
+- **Catálogo:** apresentação e consulta de livros, com dados como título, descrição, preço e informações relacionadas.
+- **Usuários:** páginas de cadastro e login.
+- **Autores:** cadastro e relacionamento entre autores e livros.
+- **Compras:** registro de compras vinculado a livros e usuários.
+- **Carrinho:** página dedicada ao fluxo de carrinho.
+- **Administração:** diretório e páginas voltados à área administrativa.
+- **Banco de dados:** script SQL para criação das tabelas e inserção de registros de demonstração.
 
-- Catálogo de livros com informações como título, descrição, preço e autores.
-- Cadastro e autenticação de usuários.
-- Relacionamento entre livros e autores.
-- Registro de compras associado a usuários.
-- Área administrativa para gerenciamento.
-- Estrutura para armazenamento de imagens e arquivos PDF.
-- Acesso ao banco de dados MySQL por meio de PDO.
+> A presença de uma página ou estrutura no repositório não significa que o sistema esteja pronto para operação comercial. Revise os fluxos e as regras de negócio antes de utilizá-lo em produção.
 
 ## Tecnologias
 
-| Tecnologia | Utilização |
+| Tecnologia | Aplicação no projeto |
 | --- | --- |
-| PHP 7.4 ou superior | Lógica do servidor |
-| MySQL ou MariaDB | Banco de dados relacional |
-| PDO | Conexão e acesso ao banco |
-| Tailwind CSS | Estilização da interface |
+| PHP | Lógica executada no servidor |
+| MySQL | Persistência relacional |
+| PDO | Comunicação entre PHP e banco de dados |
 | HTML | Estrutura das páginas |
 | JavaScript | Interações no navegador |
+| Tailwind CSS | Estilização da interface |
 
-## Organização do projeto
+## Organização dos diretórios
 
-- `admin/` — páginas da área administrativa.
-- `assets/` — recursos estáticos da interface.
-- `Controller/` — coordenação do fluxo da aplicação.
-- `DAO/` — acesso ao banco de dados.
-- `Model/` — operações relacionadas aos dados.
-- `component/` — componentes reutilizáveis.
-- `database_setup.sql` — criação e carga inicial do banco.
+| Caminho | Responsabilidade |
+| --- | --- |
+| `admin/` | Páginas da área administrativa |
+| `assets/` | Recursos estáticos |
+| `Controller/` | Fluxos e controle da aplicação |
+| `DAO/` | Acesso e operações no banco de dados |
+| `Model/` | Modelos e regras relacionadas aos dados |
+| `component/` | Componentes reutilizáveis da interface |
+| `database_setup.sql` | Criação e carga inicial do banco |
 
 ## Requisitos
 
-- PHP 7.4 ou superior.
-- MySQL 5.7+ ou MariaDB 10.3+.
-- Extensão PHP PDO MySQL habilitada.
-- Servidor web local, como Apache, ou servidor embutido do PHP.
+- PHP com suporte a PDO e PDO MySQL.
+- MySQL ou MariaDB.
+- Servidor web local (Apache, por exemplo) ou servidor embutido do PHP.
+
+A versão mínima exata do PHP e do MySQL pode variar conforme o ambiente utilizado; utilize versões compatíveis com o código e com as extensões instaladas.
 
 ## Como executar localmente
 
@@ -52,47 +55,54 @@ Com base na estrutura documentada do projeto, a aplicação contempla:
    git clone https://github.com/IgorOliveira334/Livraria-Universal.git
    ```
 
-2. Entre na pasta da aplicação:
+2. Acesse a pasta que contém a aplicação:
 
    ```bash
    cd Livraria-Universal/livraria-mvc-php-main
    ```
 
-3. Crie o banco de dados executando o script `database_setup.sql` no MySQL:
+3. Crie o banco e as tabelas executando o script SQL:
 
    ```bash
    mysql -u root -p < database_setup.sql
    ```
 
-4. Configure os dados de conexão no arquivo `DAO/Connection.php`, conforme seu ambiente local.
+   O script cria o banco `bookstore`, suas tabelas e registros iniciais de demonstração. Confira o conteúdo antes de executá-lo em um banco que já possua dados.
 
-5. Inicie o servidor de desenvolvimento:
+4. Abra `DAO/Connection.php` e configure os parâmetros de conexão para o seu ambiente local. Não publique senhas ou credenciais reais no repositório.
+
+5. Inicie o servidor PHP na pasta da aplicação:
 
    ```bash
    php -S localhost:8000
    ```
 
-6. Abra `http://localhost:8000` no navegador.
+6. Acesse [http://localhost:8000](http://localhost:8000).
 
-## Banco de dados
+## Modelo de dados
 
-O script SQL disponibilizado no projeto prepara o banco `bookstore`, suas tabelas e registros de demonstração. Verifique o conteúdo do script antes de executá-lo em qualquer ambiente que contenha dados importantes.
+O script SQL define tabelas para:
 
-## Segurança
+- `users` — usuários e indicador de administrador.
+- `authors` — autores.
+- `books` — livros, preço, descrição e referências a arquivos.
+- `book_author` — relacionamento entre livros e autores.
+- `purchases` — compras associadas a usuários e livros.
 
-Este repositório deve ser tratado como projeto de estudo e demonstração. Antes de disponibilizar a aplicação publicamente, revise:
+## Cuidados antes de publicar
 
-- Armazenamento e validação de senhas.
-- Credenciais e dados de demonstração do banco.
-- Validação de arquivos enviados.
-- Proteção das rotas administrativas e sessões.
-- Tratamento de erros e armazenamento de credenciais fora do código versionado.
+O banco de demonstração contém credenciais de exemplo e o esquema inclui campos sensíveis. Antes de disponibilizar a aplicação publicamente:
 
-Não utilize credenciais de exemplo nem dados pessoais reais em uma instalação pública sem uma revisão de segurança.
+- Substitua credenciais de demonstração e mantenha segredos fora do código versionado.
+- Revise o armazenamento e a verificação de senhas; utilize hash seguro.
+- Valide e restrinja uploads de arquivos.
+- Proteja rotas administrativas e sessões.
+- Revise permissões, validação de entradas e tratamento de erros.
+- Não utilize dados pessoais reais em ambientes de demonstração.
 
-## Objetivo
+## Objetivo de aprendizagem
 
-Praticar desenvolvimento web com PHP, integração com banco de dados relacional, separação de responsabilidades e construção de interfaces para um sistema de livraria.
+O projeto permite praticar desenvolvimento web com PHP, integração com banco relacional, operações CRUD, separação de responsabilidades e construção de páginas para um sistema de livraria.
 
 ## Autor
 
@@ -100,4 +110,4 @@ Praticar desenvolvimento web com PHP, integração com banco de dados relacional
 
 - [GitHub](https://github.com/IgorOliveira334)
 - [LinkedIn](https://www.linkedin.com/in/igor-oliveira-15b949320/)
-- [E-mail](mailto:igor.oliveira.7780@gmail.com)
+- [E-mail](mailto:igor.oliveira7780@gmail.com)
