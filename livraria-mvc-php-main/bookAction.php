@@ -1,55 +1,40 @@
 <?php
-
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
-
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 if (!isset($_SESSION['email']) || (int) ($_SESSION['admin'] ?? 0) !== 1) {
     http_response_code(403);
     exit('Acesso não autorizado.');
 }
+require_once './DAO/Connection.php';
+require_once './DAO/BookDTO.php';
+require_once './Model/BookModel.php';
+require_once './Controller/BookController.php';
 
-include_once './DAO/Connection.php';
-
-include_once './DAO/BookDTO.php';
-
-include_once './Model/BookModel.php';
-
-include_once './Controller/BookController.php';
-
-$bookDTO = new BookDTO($con);
-
-$bookModel = new BookModel($bookDTO);
-$bookController = new BookController($bookModel);
-
-if(isset($_POST['create'])){
-
-    $title = $_POST['title'];
-    $description = $_POST['description'];
-    $price = $_POST['price'];
-    $isbn = $_POST['isbn'];
-    $image = $_FILES['imageFile'];
-    $pdf = $_FILES['pdf'];
-    $bookController->addBook($title, $description, $price, $isbn, $image, $pdf);
-    header('Location: ./admin/books.php');
+$bookController = new BookController(new BookModel(new BookDTO($con)));
+if (isset($_POST['delete'])) {
+    $bookController->deleteBook((int)($_POST['id'] ?? 0));
+    header('Location: ./admin/books.php?success=Livro removido do catálogo.');
     exit;
 }
-if(isset($_POST['edit'])) {
-    $id = $_POST['id'];
-    $title = $_POST['title'];
-    $description = $_POST['description'];
-    $price = $_POST['price'];
-    $isbn = $_POST['isbn'];
-    $image = $_FILES['imageFile'];
-    $pdf = $_FILES['pdf'];
-    $bookController->updateBook($id, $title, $description, $price, $isbn, $image, $pdf);
-    header('Location: ./admin/books.php');
-    exit;
+$title = trim($_POST['title'] ?? '');
+$description = trim($_POST['description'] ?? '');
+$price = $_POST['price'] ?? '';
+$isbn = trim($_POST['isbn'] ?? '');
+$category = $_POST['category'] ?? 'Ficção';
+$rating = (float) ($_POST['rating'] ?? 5.0);
+$allowedCategories = ['Ficção', 'Educação', 'Romance', 'Tecnologia'];
+if (!in_array($category, $allowedCategories, true) || $rating < 0 || $rating > 5 || $title === '' || !is_numeric($price) || (float)$price < 0) {
+    header('Location: ./admin/books.php?error=Verifique os dados informados.'); exit;
 }
-
-if(isset($_POST['delete'])) {
-    $id = $_POST['id'];
-    $bookController->deleteBook($id);
-    header('Location: ./admin/books.php');
-    exit;
+$image = $_FILES['imageFile'] ?? null;
+$pdf = $_FILES['pdf'] ?? null;
+try {
+    if (isset($_POST['create'])) {
+        $bookController->addBook($title, $description, $price, $isbn, $image, $pdf, $category, $rating);
+    } elseif (isset($_POST['edit'])) {
+        $bookController->updateBook((int)($_POST['id'] ?? 0), $title, $description, $price, $isbn, $image, $pdf, $category, $rating);
+    }
+    header('Location: ./admin/books.php?success=Operação concluída.');
+} catch (Throwable $e) {
+    header('Location: ./admin/books.php?error=' . urlencode($e->getMessage()));
 }
+exit;

@@ -9,18 +9,18 @@ class BookModel
         $this->bookDTO = $bookDTO;
     }
 
-    public function addBook($title, $description, $price, $isbn, $imageFile, $filePdf)
+    public function addBook($title, $description, $price, $isbn, $imageFile = null, $filePdf = null, $category = 'Ficção', $rating = 5.0)
     {
-        return $this->bookDTO->addBook($title, $description, $price, $isbn, $imageFile, $filePdf);
+        return $this->bookDTO->addBook($title, $description, $price, $isbn, $imageFile, $filePdf, $category, $rating);
     }
 
     public function getAllBooksByUserIdLikeTitle($id, $title)
     {
         return $this->bookDTO->getAllBooksByUserIdLikeTitle($id, $title);
     }
-    public function updateBook($id, $title, $description, $price, $isbn, $imageFile, $filePdf)
+    public function updateBook($id, $title, $description, $price, $isbn, $imageFile = null, $filePdf = null, $category = 'Ficção', $rating = 5.0)
     {
-        return $this->bookDTO->updateBook($id, $title, $description, $price, $isbn, $imageFile, $filePdf);
+        return $this->bookDTO->updateBook($id, $title, $description, $price, $isbn, $imageFile, $filePdf, $category, $rating);
     }
 
     public function getAllBooks()

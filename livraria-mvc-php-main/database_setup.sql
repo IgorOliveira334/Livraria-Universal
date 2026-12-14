@@ -3,8 +3,9 @@
 -- Por segurança, este arquivo NAO cria contas com senhas padrao.
 -- Crie o primeiro administrador com: php scripts/create_admin.php
 
-CREATE DATABASE IF NOT EXISTS bookstore;
+CREATE DATABASE IF NOT EXISTS bookstore CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE bookstore;
+SET NAMES utf8mb4;
 
 -- Tabela de usuários
 CREATE TABLE IF NOT EXISTS users (
@@ -34,7 +35,9 @@ CREATE TABLE IF NOT EXISTS books (
     image VARCHAR(255),
     file VARCHAR(255),
     is_active TINYINT(1) DEFAULT 1,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    category VARCHAR(50) NOT NULL DEFAULT 'Ficção',
+    rating DECIMAL(2,1) NOT NULL DEFAULT 5.0
 );
 
 -- Tabela de relacionamento entre livros e autores (many-to-many)
@@ -68,11 +71,11 @@ INSERT INTO authors (name) VALUES
 
 -- Inserir livros de exemplo
 INSERT INTO books (title, description, price, isbn, image, file) VALUES
-('Dom Casmurro', 'Romance clássico brasileiro que narra a história de Bentinho e Capitu.', 29.90, '978-85-359-0277-5', 'dom_casmurro.jpg', 'dom_casmurro.pdf'),
-('A Hora da Estrela', 'Último romance de Clarice Lispector, publicado em 1977.', 34.90, '978-85-359-0278-2', 'hora_estrela.jpg', 'hora_estrela.pdf'),
-('Capitães da Areia', 'Romance de Jorge Amado sobre meninos de rua em Salvador.', 32.90, '978-85-359-0279-9', 'capitaes_areia.jpg', 'capitaes_areia.pdf'),
-('Romanceiro da Inconfidência', 'Poesia épica de Cecília Meireles sobre a Inconfidência Mineira.', 28.90, '978-85-359-0280-5', 'romanceiro.jpg', 'romanceiro.pdf'),
-('A Rosa do Povo', 'Coletânea de poemas de Carlos Drummond de Andrade.', 26.90, '978-85-359-0281-2', 'rosa_povo.jpg', 'rosa_povo.pdf');
+('Dom Casmurro', 'Romance clássico brasileiro que narra a história de Bentinho e Capitu.', 29.90, '978-85-359-0277-5', NULL, NULL),
+('A Hora da Estrela', 'Último romance de Clarice Lispector, publicado em 1977.', 34.90, '978-85-359-0278-2', 'img_68db451052db62.98772273.jpg', NULL),
+('Capitães da Areia', 'Romance de Jorge Amado sobre meninos de rua em Salvador.', 32.90, '978-85-359-0279-9', 'img_68db4545f2ab51.87267469.jpg', NULL),
+('Romanceiro da Inconfidência', 'Poesia épica de Cecília Meireles sobre a Inconfidência Mineira.', 28.90, '978-85-359-0280-5', 'img_68db456c7ce811.18397023.jpg', NULL),
+('A Rosa do Povo', 'Coletânea de poemas de Carlos Drummond de Andrade.', 26.90, '978-85-359-0281-2', 'img_68db458bea3714.08013982.jpg', NULL);
 
 -- Associar autores aos livros
 INSERT INTO book_author (id_book, id_author) VALUES

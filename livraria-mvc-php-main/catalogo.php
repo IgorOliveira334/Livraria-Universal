@@ -66,13 +66,13 @@
         
         <!-- Sidebar de Filtros -->
         <div class="lg:w-1/4" id="filtros">
-          <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+          <form id="catalogo-ordenacao" action="./catalogo.php" method="GET" class="bg-white rounded-lg shadow-sm p-6 mb-6">
             <h3 class="text-lg font-semibold text-gray-800 mb-4">Filtros</h3>
             
             <!-- Busca por Título -->
             <div class="mb-6">
               <h4 class="font-medium text-gray-700 mb-3">Buscar por Título</h4>
-              <form action="./catalogo.php" method="GET" class="relative">
+              <div class="relative">
                 <input 
                   type="text" 
                   name="search" 
@@ -83,7 +83,7 @@
                 <button type="submit" class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary">
                   <i class="fas fa-search"></i>
                 </button>
-              </form>
+              </div>
             </div>
 
             <!-- Categoria -->
@@ -91,19 +91,19 @@
               <h4 class="font-medium text-gray-700 mb-3">Categoria</h4>
               <div class="space-y-2">
                 <label class="flex items-center">
-                  <input type="checkbox" name="categoria[]" value="ficcao" class="rounded text-primary" <?php echo (isset($_GET['categoria']) && in_array('ficcao', $_GET['categoria'])) ? 'checked' : ''; ?>>
+                  <input type="checkbox" name="categoria[]" value="ficcao" class="rounded text-primary" <?php echo (isset($_GET['categoria']) && in_array('ficcao', (array)$_GET['categoria'], true)) ? 'checked' : ''; ?>>
                   <span class="ml-2 text-sm text-gray-600">Ficção</span>
                 </label>
                 <label class="flex items-center">
-                  <input type="checkbox" name="categoria[]" value="educacao" class="rounded text-primary" <?php echo (isset($_GET['categoria']) && in_array('educacao', $_GET['categoria'])) ? 'checked' : ''; ?>>
+                  <input type="checkbox" name="categoria[]" value="educacao" class="rounded text-primary" <?php echo (isset($_GET['categoria']) && in_array('educacao', (array)$_GET['categoria'], true)) ? 'checked' : ''; ?>>
                   <span class="ml-2 text-sm text-gray-600">Educação</span>
                 </label>
                 <label class="flex items-center">
-                  <input type="checkbox" name="categoria[]" value="romance" class="rounded text-primary" <?php echo (isset($_GET['categoria']) && in_array('romance', $_GET['categoria'])) ? 'checked' : ''; ?>>
+                  <input type="checkbox" name="categoria[]" value="romance" class="rounded text-primary" <?php echo (isset($_GET['categoria']) && in_array('romance', (array)$_GET['categoria'], true)) ? 'checked' : ''; ?>>
                   <span class="ml-2 text-sm text-gray-600">Romance</span>
                 </label>
                 <label class="flex items-center">
-                  <input type="checkbox" name="categoria[]" value="tecnologia" class="rounded text-primary" <?php echo (isset($_GET['categoria']) && in_array('tecnologia', $_GET['categoria'])) ? 'checked' : ''; ?>>
+                  <input type="checkbox" name="categoria[]" value="tecnologia" class="rounded text-primary" <?php echo (isset($_GET['categoria']) && in_array('tecnologia', (array)$_GET['categoria'], true)) ? 'checked' : ''; ?>>
                   <span class="ml-2 text-sm text-gray-600">Tecnologia</span>
                 </label>
               </div>
@@ -137,7 +137,7 @@
               <h4 class="font-medium text-gray-700 mb-3">Avaliação</h4>
               <div class="space-y-2">
                 <label class="flex items-center">
-                  <input type="checkbox" name="avaliacao[]" value="5" class="rounded text-primary">
+                  <input type="checkbox" name="avaliacao[]" value="5" class="rounded text-primary" <?php echo (isset($_GET['avaliacao']) && in_array('5', (array)$_GET['avaliacao'], true)) ? 'checked' : ''; ?>>
                   <div class="flex items-center ml-2">
                     <div class="flex text-yellow-400">
                       <i class="fas fa-star text-sm"></i>
@@ -150,7 +150,7 @@
                   </div>
                 </label>
                 <label class="flex items-center">
-                  <input type="checkbox" name="avaliacao[]" value="4" class="rounded text-primary">
+                  <input type="checkbox" name="avaliacao[]" value="4" class="rounded text-primary" <?php echo (isset($_GET['avaliacao']) && in_array('4', (array)$_GET['avaliacao'], true)) ? 'checked' : ''; ?>>
                   <div class="flex items-center ml-2">
                     <div class="flex text-yellow-400">
                       <i class="fas fa-star text-sm"></i>
@@ -168,7 +168,8 @@
             <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary-hover transition-colors">
               Aplicar Filtros
             </button>
-          </div>
+            <a href="./catalogo.php" class="block text-center text-sm text-gray-500 mt-3 hover:text-primary">Limpar filtros</a>
+          </form>
         </div>
 
         <!-- Área Principal de Produtos -->
@@ -186,12 +187,11 @@
                 <?php endif; ?>
               </div>
               <div class="flex items-center space-x-4">
-                <select class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <select id="ordemCatalogo" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" onchange="const u=new URL(window.location);u.searchParams.set('ordem',this.value);window.location=u;">
                   <option>Ordenar por</option>
-                  <option>Menor preço</option>
-                  <option>Maior preço</option>
-                  <option>Mais vendidos</option>
-                  <option>Melhor avaliados</option>
+                  <option value="menor-preco" <?php echo (($_GET['ordem'] ?? '') === 'menor-preco') ? 'selected' : ''; ?>>Menor preço</option>
+                  <option value="maior-preco" <?php echo (($_GET['ordem'] ?? '') === 'maior-preco') ? 'selected' : ''; ?>>Maior preço</option>
+                  <option value="melhor-avaliados" <?php echo (($_GET['ordem'] ?? '') === 'melhor-avaliados') ? 'selected' : ''; ?>>Melhor avaliados</option>
                 </select>
                 <div class="flex border border-gray-300 rounded-lg">
                   <button class="px-3 py-2 text-gray-600 hover:bg-gray-100">
@@ -217,32 +217,43 @@
             $bookModel = new BookModel($bookDTO);
             $bookController = new BookController($bookModel);
 
-            // Buscar livros baseado nos filtros
-            if (isset($_GET['search'])) {
-              $books = $bookController->getBookLikeTitle($_GET['search']);
-            } else {
-              $books = $bookController->getAllActiveBooks();
-            }
-
-            // Aplicar filtros adicionais se necessário
-            if (isset($_GET['preco'])) {
-              $precoRange = $_GET['preco'];
-              $books = array_filter($books, function($book) use ($precoRange) {
-                $price = $book['price'];
-                switch ($precoRange) {
-                  case '0-20':
-                    return $price <= 20;
-                  case '20-50':
-                    return $price > 20 && $price <= 50;
-                  case '50-100':
-                    return $price > 50 && $price <= 100;
-                  case '100+':
-                    return $price > 100;
-                  default:
-                    return true;
-                }
+            // Busca e filtros aplicados ao conjunto completo de livros ativos.
+            $books = $bookController->getAllActiveBooks();
+            if (isset($_GET['search']) && trim($_GET['search']) !== '') {
+              $term = mb_strtolower(trim($_GET['search']), 'UTF-8');
+              $books = array_filter($books, function($book) use ($term) {
+                return mb_strpos(mb_strtolower($book['title'] . ' ' . ($book['author'] ?? ''), 'UTF-8'), $term) !== false;
               });
             }
+            $categoryMap = ['ficcao' => 'Ficção', 'educacao' => 'Educação', 'romance' => 'Romance', 'tecnologia' => 'Tecnologia'];
+            $selectedCategories = array_values(array_filter((array)($_GET['categoria'] ?? []), function($value) use ($categoryMap) { return isset($categoryMap[$value]); }));
+            if ($selectedCategories) {
+              $wanted = array_map(function($value) use ($categoryMap) { return $categoryMap[$value]; }, $selectedCategories);
+              $books = array_filter($books, function($book) use ($wanted) { return in_array($book['category'] ?? '', $wanted, true); });
+            }
+            if (isset($_GET['preco'])) {
+              $range = $_GET['preco'];
+              $books = array_filter($books, function($book) use ($range) {
+                $price = (float)$book['price'];
+                if ($range === '0-20') return $price <= 20;
+                if ($range === '20-50') return $price > 20 && $price <= 50;
+                if ($range === '50-100') return $price > 50 && $price <= 100;
+                if ($range === '100+') return $price > 100;
+                return true;
+              });
+            }
+            $ratings = array_values(array_intersect(['4', '5'], array_map('strval', (array)($_GET['avaliacao'] ?? []))));
+            if ($ratings) {
+              $books = array_filter($books, function($book) use ($ratings) {
+                $rating = (float)($book['rating'] ?? 0);
+                foreach ($ratings as $min) if ($rating >= (float)$min && $rating < (float)$min + 1) return true;
+                return false;
+              });
+            }
+            $order = $_GET['ordem'] ?? '';
+            if ($order === 'menor-preco') usort($books, function($a,$b){ return (float)$a['price'] <=> (float)$b['price']; });
+            if ($order === 'maior-preco') usort($books, function($a,$b){ return (float)$b['price'] <=> (float)$a['price']; });
+            if ($order === 'melhor-avaliados') usort($books, function($a,$b){ return (float)$b['rating'] <=> (float)$a['rating']; });
 
             if (empty($books)) {
               echo '<div class="col-span-full text-center py-12">
@@ -257,9 +268,15 @@
                     </div>';
             } else {
               foreach ($books as $book) {
+                $cover = !empty($book['image']) && is_file(__DIR__ . '/assets/images/' . basename($book['image'])) ? basename($book['image']) : 'book-placeholder.svg';
+                $rating = max(0, min(5, (float)($book['rating'] ?? 0)));
+                $fullStars = (int)floor($rating);
+                $halfStar = ($rating - $fullStars) >= 0.5;
+                $emptyStars = 5 - $fullStars - ($halfStar ? 1 : 0);
+                $starsHtml = str_repeat('<i class="fas fa-star"></i>', $fullStars) . ($halfStar ? '<i class="fas fa-star-half-alt"></i>' : '') . str_repeat('<i class="far fa-star"></i>', $emptyStars);
                 echo '<div class="bg-white rounded-lg shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-200 group">
                         <div class="relative">
-                          <img src="./assets/images/' . $book['image'] . '" alt="' . $book['title'] . '" class="w-full h-48 object-cover rounded-t-lg group-hover:scale-105 transition-transform duration-300">
+                          <img src="./assets/images/' . $cover . '" alt="' . htmlspecialchars($book['title'], ENT_QUOTES, 'UTF-8') . '" class="w-full h-48 object-cover rounded-t-lg group-hover:scale-105 transition-transform duration-300">
                           <div class="absolute top-2 right-2">
                             <button class="bg-white/90 hover:bg-white text-gray-600 p-2 rounded-full shadow-sm transition-colors">
                               <i class="fas fa-heart"></i>
@@ -274,13 +291,9 @@
                           <p class="text-gray-600 text-xs mb-2">' . htmlspecialchars($book['author']) . '</p>
                           <div class="flex items-center mb-3">
                             <div class="flex text-yellow-400 text-xs">
-                              <i class="fas fa-star"></i>
-                              <i class="fas fa-star"></i>
-                              <i class="fas fa-star"></i>
-                              <i class="fas fa-star"></i>
-                              <i class="fas fa-star"></i>
+                              ' . $starsHtml . '
                             </div>
-                            <span class="text-gray-500 text-xs ml-1">(4.8)</span>
+                            <span class="text-gray-500 text-xs ml-1">(' . number_format($rating, 1, ',', '.') . ')</span>
                           </div>
                           <div class="flex items-center justify-between">
                             <div>

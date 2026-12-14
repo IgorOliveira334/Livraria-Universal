@@ -9,111 +9,60 @@ class BookDTO
         $this->con = $pDO;
     }
 
-    public function addBook($title, $description, $price, $isbn, $imageFile, $filePdf)
+    private function storeUpload($upload, $kind)
     {
-        $image = "";
-        $pdf = "";
-
-        // Configurações de upload para imagens
-        $diretorioImagens = './assets/images/';
-        $tamanhoMaximoImagem = 2 * 1024 * 1024; // 2MB
-        $extensoesImagensPermitidas = ['jpg', 'jpeg', 'png', 'gif'];
-
-        // Configurações de upload para PDFs
-        $diretorioPDF = './assets/pdfs/';
-        $tamanhoMaximoPDF = 20 * 1024 * 1024; // 20MB
-        $extensaoPDFPermitida = 'pdf';
-
-        // Verifica se o diretório de imagens existe ou tenta criá-lo
-        if (!is_dir($diretorioImagens)) {
-            mkdir($diretorioImagens, 0755, true);
+        if (!$upload || !isset($upload['error']) || $upload['error'] === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+        if ($upload['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($upload['tmp_name'])) {
+            throw new RuntimeException('Falha no envio do arquivo.');
         }
 
-        // Verifica se o diretório de arquivos existe ou tenta criá-lo
-        if (!is_dir($diretorioPDF)) {
-            mkdir($diretorioPDF, 0755, true);
+        $limits = [
+            'image' => ['dir' => __DIR__ . '/../assets/images/', 'max' => 2 * 1024 * 1024, 'ext' => ['jpg', 'jpeg', 'png', 'gif']],
+            'pdf' => ['dir' => __DIR__ . '/../assets/pdfs/', 'max' => 20 * 1024 * 1024, 'ext' => ['pdf']],
+        ];
+        $config = $limits[$kind];
+        $extension = strtolower(pathinfo(basename($upload['name']), PATHINFO_EXTENSION));
+        if (!in_array($extension, $config['ext'], true) || $upload['size'] > $config['max']) {
+            throw new RuntimeException('Arquivo inválido ou acima do tamanho permitido.');
         }
-
-        // Processa o upload da imagem
-        if (isset($imageFile) && $imageFile['error'] === UPLOAD_ERR_OK) {
-            $arquivoTmp = $imageFile['tmp_name'];
-            $nomeOriginal = basename($imageFile['name']);
-            $tamanhoArquivo = $imageFile['size'];
-
-            // Validações de imagem
-            $extensao = strtolower(pathinfo($nomeOriginal, PATHINFO_EXTENSION));
-            if ($tamanhoArquivo > $tamanhoMaximoImagem) {
-                header('Location: ./admin/books.php?error=O arquivo de imagem excede o tamanho máximo permitido.');
-                exit;
-            }
-
-            if (!in_array($extensao, $extensoesImagensPermitidas)) {
-                header('Location: ./admin/books.php?error=Extensão de imagem não permitida.');
-                exit;
-            }
-
-            $novoNomeImagem = uniqid('img_', true) . '.' . $extensao;
-            $image = $novoNomeImagem;
-            $caminhoDestinoImagem = $diretorioImagens . $novoNomeImagem;
-
-            if (!move_uploaded_file($arquivoTmp, $caminhoDestinoImagem)) {
-                header('Location: ./admin/books.php?error=Falha ao salvar a imagem.');
-                exit;
-            }
-        } else {
-            header('Location: ./admin/books.php?error=Imagem não enviada!');
-            exit;
+        if ($kind === 'image' && @getimagesize($upload['tmp_name']) === false) {
+            throw new RuntimeException('O arquivo enviado não é uma imagem válida.');
         }
-
-        // Processa o upload do arquivo PDF
-        if (isset($filePdf) && $filePdf['error'] === UPLOAD_ERR_OK) {
-            $arquivoTmpPDF = $filePdf['tmp_name'];
-            $nomeOriginalPDF = basename($filePdf['name']);
-            $tamanhoArquivoPDF = $filePdf['size'];
-
-            // Validações do PDF
-            $extensaoPDF = strtolower(pathinfo($nomeOriginalPDF, PATHINFO_EXTENSION));
-            if ($tamanhoArquivoPDF > $tamanhoMaximoPDF) {
-                header('Location: ./admin/books.php?error=O arquivo PDF excede o tamanho máximo permitido.');
-                exit;
+        if ($kind === 'pdf') {
+            $handle = fopen($upload['tmp_name'], 'rb');
+            $signature = $handle ? fread($handle, 5) : '';
+            if ($handle) fclose($handle);
+            if ($signature !== '%PDF-') {
+                throw new RuntimeException('O arquivo enviado não é um PDF válido.');
             }
-
-            if ($extensaoPDF !== $extensaoPDFPermitida) {
-                header('Location: ./admin/books.php?error=Apenas arquivos PDF são permitidos.');
-                exit;
-            }
-
-            // Valida o tipo MIME
-            $tipoMimePDF = mime_content_type($arquivoTmpPDF);
-            if ($tipoMimePDF !== 'application/pdf') {
-                header('Location: ./admin/books.php?error=O arquivo enviado não é um PDF válido.');
-                exit;
-            }
-
-            $novoNomePDF = uniqid('pdf_', true) . '.' . $extensaoPDF;
-            $pdf = $novoNomePDF;
-            $caminhoDestinoPDF = $diretorioPDF . $novoNomePDF;
-
-            if (!move_uploaded_file($arquivoTmpPDF, $caminhoDestinoPDF)) {
-                header('Location: ./admin/books.php?error=Falha ao salvar o arquivo PDF.');
-                exit;
-            }
-        } else {
-            header('Location: ./admin/books.php?error=PDF não enviado!');
-            exit;
         }
+        if (!is_dir($config['dir'])) mkdir($config['dir'], 0755, true);
+        $filename = uniqid($kind . '_', true) . '.' . $extension;
+        if (!move_uploaded_file($upload['tmp_name'], $config['dir'] . $filename)) {
+            throw new RuntimeException('Não foi possível salvar o arquivo enviado.');
+        }
+        return $filename;
+    }
 
-        // Insere no banco de dados
-        $sql = "INSERT INTO books (title, description, price, isbn, image, file) 
-            VALUES (:title, :description, :price, :isbn, :image, :file)";
+    public function addBook($title, $description, $price, $isbn, $imageFile = null, $filePdf = null, $category = 'Ficção', $rating = 5.0)
+    {
+        $image = $this->storeUpload($imageFile, 'image');
+        $pdf = $this->storeUpload($filePdf, 'pdf');
+        $sql = "INSERT INTO books (title, description, price, isbn, image, file, category, rating)
+                VALUES (:title, :description, :price, :isbn, :image, :file, :category, :rating)";
         $stmt = $this->con->prepare($sql);
-        $stmt->bindParam(':title', $title);
-        $stmt->bindParam(':description', $description);
-        $stmt->bindParam(':price', $price);
-        $stmt->bindParam(':isbn', $isbn);
-        $stmt->bindParam(':image', $image);
-        $stmt->bindParam(':file', $pdf); // Aqui o campo é o caminho do arquivo PDF
-        $stmt->execute();
+        $stmt->execute([
+            ':title' => $title,
+            ':description' => $description,
+            ':price' => $price,
+            ':isbn' => $isbn ?: null,
+            ':image' => $image,
+            ':file' => $pdf,
+            ':category' => $category,
+            ':rating' => $rating,
+        ]);
     }
 
     public function getAllActiveBooks()
@@ -247,125 +196,28 @@ class BookDTO
         $stmt->bindParam(':id', $id);
         $stmt->execute();
     }
-    public function updateBook($id, $title, $description, $price, $isbn, $imageFile = null, $filePdf = null)
+    public function updateBook($id, $title, $description, $price, $isbn, $imageFile = null, $filePdf = null, $category = 'Ficção', $rating = 5.0)
     {
-        $image = "";
-        $pdf = "";
-
-        // Configurações de upload para imagens
-        $diretorioImagens = './assets/images/';
-        $tamanhoMaximoImagem = 2 * 1024 * 1024; // 2MB
-        $extensoesImagensPermitidas = ['jpg', 'jpeg', 'png', 'gif'];
-
-        // Configurações de upload para PDFs
-        $diretorioPDF = './assets/pdfs/';
-        $tamanhoMaximoPDF = 5 * 1024 * 1024; // 5MB
-        $extensaoPDFPermitida = 'pdf';
-
-        // Verifica e cria diretórios, se necessário
-        if (!is_dir($diretorioImagens)) {
-            mkdir($diretorioImagens, 0755, true);
-        }
-
-        if (!is_dir($diretorioPDF)) {
-            mkdir($diretorioPDF, 0755, true);
-        }
-
-        // Processa o upload da nova imagem, se fornecida
-        if ($imageFile && $imageFile['error'] === UPLOAD_ERR_OK) {
-            $arquivoTmp = $imageFile['tmp_name'];
-            $nomeOriginal = basename($imageFile['name']);
-            $tamanhoArquivo = $imageFile['size'];
-
-            $extensao = strtolower(pathinfo($nomeOriginal, PATHINFO_EXTENSION));
-            if ($tamanhoArquivo > $tamanhoMaximoImagem) {
-                header('Location: ./admin/books.php?error=O arquivo de imagem excede o tamanho máximo permitido.');
-                exit;
-            }
-
-            if (!in_array($extensao, $extensoesImagensPermitidas)) {
-                header('Location: ./admin/books.php?error=Extensão de imagem não permitida.');
-                exit;
-            }
-
-            $novoNomeImagem = uniqid('img_', true) . '.' . $extensao;
-            $image = $novoNomeImagem;
-            $caminhoDestinoImagem = $diretorioImagens . $novoNomeImagem;
-
-            if (!move_uploaded_file($arquivoTmp, $caminhoDestinoImagem)) {
-                header('Location: ./admin/books.php?error=Falha ao salvar a imagem.');
-                exit;
-            }
-        }
-
-        // Processa o upload do novo PDF, se fornecido
-        if ($filePdf && $filePdf['error'] === UPLOAD_ERR_OK) {
-            $arquivoTmpPDF = $filePdf['tmp_name'];
-            $nomeOriginalPDF = basename($filePdf['name']);
-            $tamanhoArquivoPDF = $filePdf['size'];
-
-            $extensaoPDF = strtolower(pathinfo($nomeOriginalPDF, PATHINFO_EXTENSION));
-            if ($tamanhoArquivoPDF > $tamanhoMaximoPDF) {
-                header('Location: ./admin/books.php?error=O arquivo PDF excede o tamanho máximo permitido.');
-                exit;
-            }
-
-            if ($extensaoPDF !== $extensaoPDFPermitida) {
-                header('Location: ./admin/books.php?error=Apenas arquivos PDF são permitidos.');
-                exit;
-            }
-
-            $tipoMimePDF = mime_content_type($arquivoTmpPDF);
-            if ($tipoMimePDF !== 'application/pdf') {
-                header('Location: ./admin/books.php?error=O arquivo enviado não é um PDF válido.');
-                exit;
-            }
-
-            $novoNomePDF = uniqid('pdf_', true) . '.' . $extensaoPDF;
-            $pdf = $novoNomePDF;
-            $caminhoDestinoPDF = $diretorioPDF . $novoNomePDF;
-
-            if (!move_uploaded_file($arquivoTmpPDF, $caminhoDestinoPDF)) {
-                header('Location: ./admin/books.php?error=Falha ao salvar o arquivo PDF.');
-                exit;
-            }
-        }
-
-        // Monta o SQL de atualização
-        $sql = "UPDATE books 
-            SET title = :title, 
-                description = :description, 
-                price = :price, 
-                isbn = :isbn";
-
-        // Adiciona as colunas de arquivo se novos arquivos forem enviados
-        if ($image) {
-            $sql .= ", image = :image";
-        }
-        if ($pdf) {
-            $sql .= ", file = :file";
-        }
-
+        $image = $this->storeUpload($imageFile, 'image');
+        $pdf = $this->storeUpload($filePdf, 'pdf');
+        $sql = "UPDATE books SET title = :title, description = :description, price = :price,
+                isbn = :isbn, category = :category, rating = :rating";
+        if ($image !== null) $sql .= ", image = :image";
+        if ($pdf !== null) $sql .= ", file = :file";
         $sql .= " WHERE id = :id";
-
         $stmt = $this->con->prepare($sql);
-
-        // Liga os parâmetros ao SQL
-        $stmt->bindParam(':title', $title);
-        $stmt->bindParam(':description', $description);
-        $stmt->bindParam(':price', $price);
-        $stmt->bindParam(':isbn', $isbn);
-        if ($image) {
-            $stmt->bindParam(':image', $image);
-        }
-        if ($pdf) {
-            $stmt->bindParam(':file', $pdf);
-        }
-        $stmt->bindParam(':id', $id);
-
-        $stmt->execute();
-
-        header('Location: ./admin/books.php?success=Livro atualizado com sucesso!');
+        $params = [
+            ':title' => $title,
+            ':description' => $description,
+            ':price' => $price,
+            ':isbn' => $isbn ?: null,
+            ':category' => $category,
+            ':rating' => $rating,
+            ':id' => $id,
+        ];
+        if ($image !== null) $params[':image'] = $image;
+        if ($pdf !== null) $params[':file'] = $pdf;
+        $stmt->execute($params);
     }
 
     public function getBookLikeTitle($title)
@@ -373,12 +225,9 @@ class BookDTO
         $sql = "SELECT 
                     books.*,
                     COALESCE(GROUP_CONCAT(authors.name SEPARATOR ', '), 'Autor desconhecido') as author
-                FROM 
-                    book_author
-                INNER JOIN 
-                    books ON book_author.id_book = books.id
-                INNER JOIN 
-                    authors ON book_author.id_author = authors.id
+                FROM books
+                LEFT JOIN book_author ON book_author.id_book = books.id
+                LEFT JOIN authors ON book_author.id_author = authors.id
                 WHERE books.title LIKE :title AND books.is_active = 1
                 GROUP BY 
                     books.id;";

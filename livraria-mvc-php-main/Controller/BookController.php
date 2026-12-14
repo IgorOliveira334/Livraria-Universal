@@ -9,14 +9,14 @@ class BookController
         $this->bookModel = $bookModel;
     }
 
-    public function addBook($title, $description, $price, $isbn, $imageFile, $filePdf)
+    public function addBook($title, $description, $price, $isbn, $imageFile = null, $filePdf = null, $category = 'Ficção', $rating = 5.0)
     {
-        $this->bookModel->addBook($title, $description, $price, $isbn, $imageFile, $filePdf);
+        $this->bookModel->addBook($title, $description, $price, $isbn, $imageFile, $filePdf, $category, $rating);
     }
 
-    public function updateBook($id, $title, $description, $price, $isbn, $imageFile, $filePdf)
+    public function updateBook($id, $title, $description, $price, $isbn, $imageFile = null, $filePdf = null, $category = 'Ficção', $rating = 5.0)
     {
-        $this->bookModel->updateBook($id, $title, $description, $price, $isbn, $imageFile, $filePdf);
+        $this->bookModel->updateBook($id, $title, $description, $price, $isbn, $imageFile, $filePdf, $category, $rating);
     }
 
     public function deleteBook($id)

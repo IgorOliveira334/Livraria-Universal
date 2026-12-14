@@ -128,6 +128,8 @@ if (!isset($_SESSION['email']) || $_SESSION['admin'] != 1) {
 
     <!-- Content Area -->
     <div class="p-6">
+      <?php if (!empty($_GET['error'])): ?><div class="mb-4 p-4 rounded-lg bg-red-50 text-red-700"><?php echo htmlspecialchars($_GET['error']); ?></div><?php endif; ?>
+      <?php if (!empty($_GET['success'])): ?><div class="mb-4 p-4 rounded-lg bg-green-50 text-green-700"><?php echo htmlspecialchars($_GET['success']); ?></div><?php endif; ?>
       <!-- Books Table -->
       <div class="bg-white rounded-2xl shadow-lg border border-gray-100 mb-8">
         <div class="p-6 border-b border-gray-200">
@@ -148,6 +150,8 @@ if (!isset($_SESSION['email']) || $_SESSION['admin'] != 1) {
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Imagem</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Arquivo</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Preço</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Categoria</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nota</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
           </tr>
         </thead>
@@ -164,14 +168,16 @@ if (!isset($_SESSION['email']) || $_SESSION['admin'] != 1) {
           $books = $bookController->getAllActiveBooks();
               
           foreach ($books as $book) {
-                echo '<tr class="hover:bg-gray-50 transition-colors duration-200">
+                echo '<tr data-category="' . htmlspecialchars($book['category'] ?? 'Ficção', ENT_QUOTES, 'UTF-8') . '" data-rating="' . htmlspecialchars((string)($book['rating'] ?? '5.0'), ENT_QUOTES, 'UTF-8') . '" class="hover:bg-gray-50 transition-colors duration-200">
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">' . $book['id'] . '</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">' . htmlspecialchars($book['title']) . '</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">' . htmlspecialchars($book['isbn']) . '</td>
-                        <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">' . htmlspecialchars($book['description']) . '</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">' . htmlspecialchars($book['image']) . '</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">' . htmlspecialchars($book['file']) . '</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">' . htmlspecialchars($book['isbn'] ?? '') . '</td>
+                        <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">' . htmlspecialchars($book['description'] ?? '') . '</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">' . htmlspecialchars($book['image'] ?? '') . '</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">' . htmlspecialchars($book['file'] ?? '') . '</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-primary">R$ ' . number_format($book['price'], 2, ',', '.') . '</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">' . htmlspecialchars($book['category'] ?? 'Ficção') . '</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">' . number_format((float)($book['rating'] ?? 5), 1, ',', '.') . '</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                           <button onclick="editBook(' . $book['id'] . ')" class="bg-blue-500 text-white px-3 py-1 rounded-lg hover:bg-blue-600 transition-colors duration-300">
                             <i class="fas fa-edit mr-1"></i>Editar
@@ -200,7 +206,7 @@ if (!isset($_SESSION['email']) || $_SESSION['admin'] != 1) {
           </h2>
   </div>
 
-        <form action="../bookAction.php" method="POST" enctype="multipart/form-data" class="p-6">
+        <form id="bookForm" action="../bookAction.php" method="POST" enctype="multipart/form-data" class="p-6">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Title -->
             <div class="md:col-span-2">
@@ -234,9 +240,20 @@ if (!isset($_SESSION['email']) || $_SESSION['admin'] != 1) {
               <label for="isbn" class="block text-sm font-medium text-gray-700 mb-2">
                 <i class="fas fa-barcode mr-2 text-primary"></i>ISBN
               </label>
-              <input type="text" id="isbn" name="isbn" placeholder="1234567890123" required
+              <input type="text" id="isbn" name="isbn" placeholder="ISBN (opcional)"
                      class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300">
           </div>
+
+            <div>
+              <label for="category" class="block text-sm font-medium text-gray-700 mb-2">Categoria</label>
+              <select id="category" name="category" required class="w-full px-4 py-3 rounded-xl border border-gray-300">
+                <option>Ficção</option><option>Educação</option><option>Romance</option><option>Tecnologia</option>
+              </select>
+            </div>
+            <div>
+              <label for="rating" class="block text-sm font-medium text-gray-700 mb-2">Avaliação inicial</label>
+              <input type="number" id="rating" name="rating" min="0" max="5" step="0.1" value="5.0" required class="w-full px-4 py-3 rounded-xl border border-gray-300">
+            </div>
 
             <!-- Image File -->
             <div>
@@ -301,7 +318,9 @@ if (!isset($_SESSION['email']) || $_SESSION['admin'] != 1) {
       document.getElementById('title').value = cells[1].textContent.trim();
       document.getElementById('isbn').value = cells[2].textContent.trim();
       document.getElementById('description').value = cells[3].textContent.trim();
-      document.getElementById('price').value = cells[6].textContent.replace('R$ ', '').replace(',', '.');
+      document.getElementById('price').value = cells[6].textContent.replace('R$ ', '').replace(/\./g, '').replace(',', '.');
+      document.getElementById('category').value = targetRow.dataset.category || 'Ficção';
+      document.getElementById('rating').value = targetRow.dataset.rating || '5.0';
 
       // Update form title and buttons
       document.getElementById('formTitle').textContent = 'Editar Livro';
@@ -310,13 +329,15 @@ if (!isset($_SESSION['email']) || $_SESSION['admin'] != 1) {
       document.getElementById('cancelBtn').classList.remove('hidden');
 
       // Scroll to form
-      document.querySelector('form').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('bookForm').scrollIntoView({ behavior: 'smooth' });
     }
 
     function cancelEdit() {
       // Reset form
-      document.querySelector('form').reset();
+      document.getElementById('bookForm').reset();
       document.getElementById('bookId').value = '';
+      document.getElementById('category').value = 'Ficção';
+      document.getElementById('rating').value = '5.0';
 
       // Update form title and buttons
       document.getElementById('formTitle').textContent = 'Adicionar Novo Livro';

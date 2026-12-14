@@ -77,8 +77,17 @@
                                           </div>';
                                     exit;
                                 }
+                                $cover = !empty($book['image']) && is_file(__DIR__ . '/assets/images/' . basename($book['image'])) ? basename($book['image']) : 'book-placeholder.svg';
+                                $rating = max(0, min(5, (float)($book['rating'] ?? 0)));
+                                $fullStars = (int)floor($rating);
+                                $halfStar = ($rating - $fullStars) >= 0.5;
+                                $emptyStars = 5 - $fullStars - ($halfStar ? 1 : 0);
+                                $starsHtml = str_repeat('<i class="fas fa-star"></i>', $fullStars) . ($halfStar ? '<i class="fas fa-star-half-alt"></i>' : '') . str_repeat('<i class="far fa-star"></i>', $emptyStars);
+                                $pdfName = !empty($book['file']) ? basename($book['file']) : '';
+                                $pdfPath = __DIR__ . '/assets/pdfs/' . $pdfName;
+                                $hasValidPdf = $pdfName !== '' && is_file($pdfPath) && filesize($pdfPath) > 5 && file_get_contents($pdfPath, false, null, 0, 5) === '%PDF-';
                                 echo '<div class="relative group">
-                                        <img src="./assets/images/' . $book['image'] . '" class="w-full h-96 object-cover rounded-2xl shadow-lg group-hover:shadow-xl transition-all duration-300" alt="' . $book['title'] . '">
+                                        <img src="./assets/images/' . $cover . '" class="w-full h-96 object-cover rounded-2xl shadow-lg group-hover:shadow-xl transition-all duration-300" alt="' . htmlspecialchars($book['title'], ENT_QUOTES, 'UTF-8') . '">
                                         <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 rounded-2xl transition-all duration-300"></div>
                                       </div>';
                             }
@@ -106,7 +115,7 @@
                                             </span>
                                             <span class="flex items-center">
                                                 <i class="fas fa-barcode mr-2 text-primary"></i>
-                                                ISBN: ' . htmlspecialchars($book['isbn']) . '
+                                                ISBN: ' . htmlspecialchars($book['isbn'] ?? 'Não informado') . '
                                             </span>
                                         </div>
                                     </div>
@@ -120,14 +129,10 @@
                                             </div>
                                             <div class="text-right">
                                                 <div class="flex items-center text-yellow-500 mb-2">
-                                                    <i class="fas fa-star"></i>
-                                                    <i class="fas fa-star"></i>
-                                                    <i class="fas fa-star"></i>
-                                                    <i class="fas fa-star"></i>
-                                                    <i class="fas fa-star"></i>
-                                                    <span class="text-gray-600 text-sm ml-2">(4.8)</span>
+                                                    ' . $starsHtml . '
+                                                    <span class="text-gray-600 text-sm ml-2">(' . number_format($rating, 1, ',', '.') . ')</span>
                                                 </div>
-                                                <p class="text-sm text-gray-600">Avaliação dos leitores</p>
+                                                <p class="text-sm text-gray-600">Nota inicial de demonstração</p>
                                             </div>
                                         </div>
                                     </div>
@@ -138,7 +143,7 @@
                                             <i class="fas fa-book-open mr-2 text-primary"></i>
                                             Sinopse
                                         </h3>
-                                        <p class="text-gray-700 leading-relaxed">' . htmlspecialchars($book['description']) . '</p>
+                                        <p class="text-gray-700 leading-relaxed">' . htmlspecialchars($book['description'] ?? '') . '</p>
                                     </div>
 
                                     <!-- Action Buttons -->
@@ -147,12 +152,14 @@
                                         if(isset($_SESSION['email'])){
                                             $user = $userController->getIdByEmail($_SESSION['email']);
                                             $isPurchased = $bookController->isBookUser($_GET['id'], $user);
-                                            if($isPurchased) {
-                                                echo '<a href="./assets/pdfs/' . $book['file'] . '" class="flex-1 bg-gradient-to-r from-green-500 to-green-600 text-white py-4 px-6 rounded-xl font-semibold hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-lg flex items-center justify-center">
+                                            if($isPurchased && $hasValidPdf) {
+                                                echo '<a href="./assets/pdfs/' . rawurlencode($pdfName) . '" class="flex-1 bg-gradient-to-r from-green-500 to-green-600 text-white py-4 px-6 rounded-xl font-semibold hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-lg flex items-center justify-center">
                                                         <i class="fas fa-book-reader mr-2"></i>
                                                         Ler Livro
                                                       </a>';
-                                            } else {    
+                                            } elseif ($isPurchased && !$hasValidPdf) {
+                                                echo '<p class="flex-1 text-amber-700 bg-amber-50 border border-amber-200 py-4 px-6 rounded-xl">Este livro ainda não possui um PDF válido disponível para leitura.</p>';
+                                            } else {
                                                 echo '<form action="./purchaseAction.php" method="POST" class="flex-1">
                                                         <input type="hidden" name="id_book" value="' . $book['id'] . '">
                                                         <input type="hidden" name="price" value="' . $book['price'] . '">

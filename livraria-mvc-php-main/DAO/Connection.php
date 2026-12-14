@@ -11,6 +11,10 @@ $requiredDatabaseSettings = [
 $databaseSettings = [];
 foreach ($requiredDatabaseSettings as $setting) {
     $value = getenv($setting);
+
+if ($value === false && $setting === 'LIVRARIA_DB_PASSWORD') {
+    $value = '';
+}
     if ($value === false || ($setting !== 'LIVRARIA_DB_PASSWORD' && trim($value) === '')) {
         error_log('Database configuration is incomplete. Missing: ' . $setting);
         http_response_code(500);
