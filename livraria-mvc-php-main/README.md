@@ -12,7 +12,7 @@ A organização do código utiliza diretórios separados para Controller, DAO e 
 - **Compras:** registro de compras vinculado a livros e usuários.
 - **Carrinho:** página dedicada ao fluxo de carrinho.
 - **Administração:** diretório e páginas voltados à área administrativa.
-- **Banco de dados:** script SQL para criação das tabelas e inserção de registros de demonstração.
+- **Banco de dados:** script SQL para criação das tabelas e inserção de livros e autores de demonstração.
 
 > A presença de uma página ou estrutura no repositório não significa que o sistema esteja pronto para operação comercial. Revise os fluxos e as regras de negócio antes de utilizá-lo em produção.
 
@@ -37,15 +37,14 @@ A organização do código utiliza diretórios separados para Controller, DAO e 
 | `DAO/` | Acesso e operações no banco de dados |
 | `Model/` | Modelos e regras relacionadas aos dados |
 | `component/` | Componentes reutilizáveis da interface |
-| `database_setup.sql` | Criação e carga inicial do banco |
+| `database_setup.sql` | Criação das tabelas e dados de catálogo |
+| `scripts/create_admin.php` | Criação segura do primeiro administrador via CLI |
 
 ## Requisitos
 
 - PHP com suporte a PDO e PDO MySQL.
 - MySQL ou MariaDB.
 - Servidor web local (Apache, por exemplo) ou servidor embutido do PHP.
-
-A versão mínima exata do PHP e do MySQL pode variar conforme o ambiente utilizado; utilize versões compatíveis com o código e com as extensões instaladas.
 
 ## Como executar localmente
 
@@ -61,15 +60,28 @@ A versão mínima exata do PHP e do MySQL pode variar conforme o ambiente utiliz
    cd Livraria-Universal/livraria-mvc-php-main
    ```
 
-3. Crie o banco e as tabelas executando o script SQL:
+3. Configure a conexão em `DAO/Connection.php` para seu MySQL local e crie as tabelas e os dados de catálogo:
 
    ```bash
    mysql -u root -p < database_setup.sql
    ```
 
-   O script cria o banco `bookstore`, suas tabelas e registros iniciais de demonstração. Confira o conteúdo antes de executá-lo em um banco que já possua dados.
+   O script cria o banco `bookstore`, suas tabelas e registros de autores e livros. Ele não cria usuários nem senhas padrão.
 
-4. Abra `DAO/Connection.php` e configure os parâmetros de conexão para o seu ambiente local. Não publique senhas ou credenciais reais no repositório.
+4. Configure a conexão e crie o primeiro administrador. No PowerShell, defina as variáveis apenas na sessão atual:
+
+   ```powershell
+   $env:LIVRARIA_ADMIN_NAME = "Administrador"
+   $env:LIVRARIA_ADMIN_EMAIL = "seu-email@exemplo.com"
+   $env:LIVRARIA_ADMIN_PASSWORD = Read-Host "Crie uma senha forte (mínimo 12 caracteres)"
+   $env:LIVRARIA_ADMIN_SECRET = Read-Host "Crie uma chave secreta (mínimo 12 caracteres)"
+   php .\scripts\create_admin.php
+   Remove-Item Env:LIVRARIA_ADMIN_NAME, Env:LIVRARIA_ADMIN_EMAIL, Env:LIVRARIA_ADMIN_PASSWORD, Env:LIVRARIA_ADMIN_SECRET
+   ```
+
+   Em Linux/macOS, exporte as mesmas quatro variáveis no terminal, execute `php scripts/create_admin.php` e remova-as da sessão ao terminar. Use valores exclusivos, não os reutilize em outros serviços e não os coloque no código ou no histórico do Git.
+
+   O script só funciona via CLI, armazena senha e chave secreta com `password_hash()` e recusa criar outro administrador quando já existe um. A conta pública criada pelo formulário de cadastro continua sem privilégios administrativos.
 
 5. Inicie o servidor PHP na pasta da aplicação:
 
@@ -89,16 +101,13 @@ O script SQL define tabelas para:
 - `book_author` — relacionamento entre livros e autores.
 - `purchases` — compras associadas a usuários e livros.
 
-## Cuidados antes de publicar
+## Cuidados de segurança
 
-O banco de demonstração contém credenciais de exemplo e o esquema inclui campos sensíveis. Antes de disponibilizar a aplicação publicamente:
-
-- Substitua credenciais de demonstração e mantenha segredos fora do código versionado.
-- Revise o armazenamento e a verificação de senhas; utilize hash seguro.
-- Valide e restrinja uploads de arquivos.
-- Proteja rotas administrativas e sessões.
-- Revise permissões, validação de entradas e tratamento de erros.
-- Não utilize dados pessoais reais em ambientes de demonstração.
+- Não existem mais contas de demonstração com senhas em texto puro no script SQL atual.
+- Se você já importou a versão antiga do banco, redefina as senhas e chaves secretas das contas existentes; atualizar o arquivo SQL não altera um banco já criado.
+- As credenciais antigas de demonstração continuam no histórico Git. Elas eram valores de exemplo; não reutilize esses valores. Se alguma credencial real já foi publicada, troque-a imediatamente e considere a remoção do histórico como uma operação separada.
+- Configure credenciais do MySQL fora do código versionado antes de qualquer implantação.
+- Revise armazenamento de sessões, proteção CSRF, uploads, validação de entradas, permissões e tratamento de erros antes de publicar.
 
 ## Objetivo de aprendizagem
 
