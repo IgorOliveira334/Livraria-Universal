@@ -86,7 +86,6 @@ A organização do código utiliza diretórios separados para Controller, DAO e 
        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($secretPointer)
        Remove-Item Env:LIVRARIA_ADMIN_NAME, Env:LIVRARIA_ADMIN_EMAIL, Env:LIVRARIA_ADMIN_PASSWORD, Env:LIVRARIA_ADMIN_SECRET -ErrorAction SilentlyContinue
    }
-   # O comando PHP é executado dentro do bloco try/finally acima.
    ```
 
    Em Linux/macOS, exporte as mesmas quatro variáveis no terminal, execute `php scripts/create_admin.php` e remova-as da sessão ao terminar. Use valores exclusivos, não os reutilize em outros serviços e não os coloque no código ou no histórico do Git.
@@ -114,7 +113,17 @@ O script SQL define tabelas para:
 ## Cuidados de segurança
 
 - Não existem mais contas de demonstração com senhas em texto puro no script SQL atual.
-- Se você já importou a versão antiga do banco, redefina as senhas e chaves secretas das contas existentes; atualizar o arquivo SQL não altera um banco já criado.
+- Se você já importou a versão antiga do banco e as contas `admin@livraria.com` ou `user@teste.com` ainda forem apenas demonstrações, faça backup e remova essas contas e compras associadas antes de criar seu administrador:
+
+  ```sql
+  START TRANSACTION;
+  DELETE FROM purchases
+  WHERE id_user IN (SELECT id FROM users WHERE email IN ('admin@livraria.com', 'user@teste.com'));
+  DELETE FROM users WHERE email IN ('admin@livraria.com', 'user@teste.com');
+  COMMIT;
+  ```
+
+  Não execute esse trecho se esses endereços já pertencerem a usuários reais. A atualização do arquivo SQL não altera um banco já criado.
 - As credenciais antigas de demonstração continuam no histórico Git. Elas eram valores de exemplo; não reutilize esses valores. Se alguma credencial real já foi publicada, troque-a imediatamente e considere a remoção do histórico como uma operação separada.
 - Configure credenciais do MySQL fora do código versionado antes de qualquer implantação.
 - Revise armazenamento de sessões, proteção CSRF, uploads, validação de entradas, permissões e tratamento de erros antes de publicar.
