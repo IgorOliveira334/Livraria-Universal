@@ -75,8 +75,8 @@
             return $this->userModel->getIdByEmail($email);
         }
 
-        public function makePurchase($id_book, $id_user, $price) {
-            return $this->userModel->makePurchase($id_book, $id_user, $price);
+        public function makePurchase($id_book, $id_user) {
+            return $this->userModel->makePurchase($id_book, $id_user);
         }
 
         public function getAllUsers() {

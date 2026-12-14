@@ -18,15 +18,15 @@
             } else {
                 return $aunthy;
             }
-            
+
         }
 
         public function getIdByEmail($id) {
             return $this->userDTO->getIdByEmail($id);
         }
 
-        public function makePurchase($id_book, $id_user, $price){
-            return $this->userDTO->makePurchase($id_book, $id_user, $price);
+        public function makePurchase($id_book, $id_user) {
+            return $this->userDTO->makePurchase($id_book, $id_user);
         }
 
         public function getAllUsers() {

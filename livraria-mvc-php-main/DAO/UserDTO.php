@@ -112,13 +112,25 @@
             return $user ? $user['id'] : null;
         }
 
-        public function makePurchase($id_book, $id_user, $price) {
+        public function makePurchase($id_book, $id_user) {
+            // Never trust a price supplied by the browser. Read the current
+            // active book price directly from the database before recording it.
+            $bookQuery = $this->con->prepare(
+                "SELECT price FROM books WHERE id = :id_book AND is_active = 1 LIMIT 1"
+            );
+            $bookQuery->execute([':id_book' => $id_book]);
+            $book = $bookQuery->fetch(PDO::FETCH_ASSOC);
+
+            if (!$book) {
+                return false;
+            }
+
             $sql = "INSERT INTO purchases (id_book, id_user, price) VALUES (:id_book, :id_user, :price)";
             $stmt = $this->con->prepare($sql);
-            $stmt->execute([
+            return $stmt->execute([
                 ':id_book' => $id_book,
                 ':id_user' => $id_user,
-                ':price' => $price
+                ':price' => $book['price']
             ]);
         }
 

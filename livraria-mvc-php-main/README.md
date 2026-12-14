@@ -42,9 +42,8 @@ A organização do código utiliza diretórios separados para Controller, DAO e 
 
 ## Requisitos
 
-- PHP com suporte a PDO e PDO MySQL.
+- PHP 8.2 ou superior com suporte a PDO e PDO MySQL.
 - MySQL ou MariaDB.
-- Servidor web local (Apache, por exemplo) ou servidor embutido do PHP.
 
 ## Como executar localmente
 
@@ -60,15 +59,27 @@ A organização do código utiliza diretórios separados para Controller, DAO e 
    cd Livraria-Universal/livraria-mvc-php-main
    ```
 
-3. Configure a conexão em `DAO/Connection.php` para seu MySQL local e crie as tabelas e os dados de catálogo:
+3. Crie o banco de dados e os dados de catálogo:
 
    ```bash
    mysql -u root -p < database_setup.sql
    ```
 
-   O script cria o banco `bookstore`, suas tabelas e registros de autores e livros. Ele não cria usuários nem senhas padrão.
+4. Configure as cinco variáveis de ambiente usadas por `DAO/Connection.php`. Não coloque credenciais no código nem no Git.
 
-4. Configure a conexão e crie o primeiro administrador. No PowerShell, defina as variáveis apenas na sessão atual:
+   No PowerShell, para a sessão atual:
+
+   ```powershell
+   $env:LIVRARIA_DB_HOST = "127.0.0.1"
+   $env:LIVRARIA_DB_PORT = "3306"
+   $env:LIVRARIA_DB_NAME = "bookstore"
+   $env:LIVRARIA_DB_USER = "seu_usuario_mysql"
+   $env:LIVRARIA_DB_PASSWORD = "sua_senha_mysql"
+   ```
+
+   No Linux/macOS, exporte as mesmas variáveis no terminal. Em produção, configure-as no gerenciador de segredos do ambiente. A aplicação falha de forma segura se alguma variável obrigatória estiver ausente.
+
+5. Crie o primeiro administrador. No PowerShell, defina as variáveis apenas na sessão atual:
 
    ```powershell
    $env:LIVRARIA_ADMIN_NAME = "Administrador"
@@ -88,17 +99,17 @@ A organização do código utiliza diretórios separados para Controller, DAO e 
    }
    ```
 
-   Em Linux/macOS, exporte as mesmas quatro variáveis no terminal, execute `php scripts/create_admin.php` e remova-as da sessão ao terminar. Use valores exclusivos, não os reutilize em outros serviços e não os coloque no código ou no histórico do Git.
+   Em Linux/macOS, exporte as mesmas quatro variáveis, execute `php scripts/create_admin.php` e remova-as da sessão ao terminar. Use valores exclusivos, não os reutilize em outros serviços e não os coloque no código ou no histórico do Git.
 
    O script só funciona via CLI, armazena senha e chave secreta com `password_hash()` e recusa criar outro administrador quando já existe um. A conta pública criada pelo formulário de cadastro continua sem privilégios administrativos.
 
-5. Inicie o servidor PHP na pasta da aplicação:
+6. Inicie o servidor PHP na pasta da aplicação:
 
    ```bash
    php -S localhost:8000
    ```
 
-6. Acesse [http://localhost:8000](http://localhost:8000).
+7. Acesse [http://localhost:8000](http://localhost:8000).
 
 ## Modelo de dados
 
@@ -112,6 +123,8 @@ O script SQL define tabelas para:
 
 ## Cuidados de segurança
 
+- As credenciais do banco são obtidas exclusivamente do ambiente e não são exibidas em erros para o visitante.
+- O preço da compra é consultado no banco pelo servidor; o valor enviado pelo navegador não é utilizado.
 - Não existem mais contas de demonstração com senhas em texto puro no script SQL atual.
 - Se você já importou a versão antiga do banco e as contas `admin@livraria.com` ou `user@teste.com` ainda forem apenas demonstrações, faça backup e remova essas contas e compras associadas antes de criar seu administrador:
 
@@ -125,8 +138,7 @@ O script SQL define tabelas para:
 
   Não execute esse trecho se esses endereços já pertencerem a usuários reais. A atualização do arquivo SQL não altera um banco já criado.
 - As credenciais antigas de demonstração continuam no histórico Git. Elas eram valores de exemplo; não reutilize esses valores. Se alguma credencial real já foi publicada, troque-a imediatamente e considere a remoção do histórico como uma operação separada.
-- Configure credenciais do MySQL fora do código versionado antes de qualquer implantação.
-- Revise armazenamento de sessões, proteção CSRF, uploads, validação de entradas, permissões e tratamento de erros antes de publicar.
+- Antes de qualquer implantação pública, ainda é necessário concluir a revisão de proteção CSRF em todos os formulários e validar o endurecimento dos uploads de arquivos, além de testar sessões, permissões e fluxos completos.
 
 ## Objetivo de aprendizagem
 
