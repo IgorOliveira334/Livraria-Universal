@@ -73,10 +73,20 @@ A organização do código utiliza diretórios separados para Controller, DAO e 
    ```powershell
    $env:LIVRARIA_ADMIN_NAME = "Administrador"
    $env:LIVRARIA_ADMIN_EMAIL = "seu-email@exemplo.com"
-   $env:LIVRARIA_ADMIN_PASSWORD = Read-Host "Crie uma senha forte (mínimo 12 caracteres)"
-   $env:LIVRARIA_ADMIN_SECRET = Read-Host "Crie uma chave secreta (mínimo 12 caracteres)"
-   php .\scripts\create_admin.php
-   Remove-Item Env:LIVRARIA_ADMIN_NAME, Env:LIVRARIA_ADMIN_EMAIL, Env:LIVRARIA_ADMIN_PASSWORD, Env:LIVRARIA_ADMIN_SECRET
+   $securePassword = Read-Host "Crie uma senha forte (mínimo 12 caracteres)" -AsSecureString
+   $secureSecret = Read-Host "Crie uma chave secreta (mínimo 12 caracteres)" -AsSecureString
+   $passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+   $secretPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureSecret)
+   try {
+       $env:LIVRARIA_ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
+       $env:LIVRARIA_ADMIN_SECRET = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($secretPointer)
+       php .\scripts\create_admin.php
+   } finally {
+       [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
+       [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($secretPointer)
+       Remove-Item Env:LIVRARIA_ADMIN_NAME, Env:LIVRARIA_ADMIN_EMAIL, Env:LIVRARIA_ADMIN_PASSWORD, Env:LIVRARIA_ADMIN_SECRET -ErrorAction SilentlyContinue
+   }
+   # O comando PHP é executado dentro do bloco try/finally acima.
    ```
 
    Em Linux/macOS, exporte as mesmas quatro variáveis no terminal, execute `php scripts/create_admin.php` e remova-as da sessão ao terminar. Use valores exclusivos, não os reutilize em outros serviços e não os coloque no código ou no histórico do Git.
