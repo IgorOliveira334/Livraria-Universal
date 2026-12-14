@@ -1,5 +1,14 @@
 <?php
 
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+if (!isset($_SESSION['email']) || (int) ($_SESSION['admin'] ?? 0) !== 1) {
+    http_response_code(403);
+    exit('Acesso não autorizado.');
+}
+
 include_once './DAO/Connection.php';
 
 include_once './DAO/AuthorDTO.php';
@@ -37,7 +46,6 @@ if(isset($_POST['delete'])) {
 
 
 if(isset($_POST['createLink'])){
-
     $id_author = $_POST['id_author'];
     $id_book = $_POST['id_book'];
     $authorController->setAuthorBook($id_author, $id_book);

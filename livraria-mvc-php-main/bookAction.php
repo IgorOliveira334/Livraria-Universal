@@ -1,5 +1,14 @@
 <?php
 
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+if (!isset($_SESSION['email']) || (int) ($_SESSION['admin'] ?? 0) !== 1) {
+    http_response_code(403);
+    exit('Acesso não autorizado.');
+}
+
 include_once './DAO/Connection.php';
 
 include_once './DAO/BookDTO.php';
